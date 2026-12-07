@@ -31,7 +31,7 @@ fi
 
 # Start backend
 echo "Starting FastAPI backend on http://localhost:8000 ..."
-(cd "$BACKEND_DIR" && "$BACKEND_DIR/.venv/bin/uvicorn" app.main:app --host 0.0.0.0 --port 8000) &
+(cd "$BACKEND_DIR" && "$BACKEND_DIR/.venv/bin/python3" -m uvicorn app.main:app --host 0.0.0.0 --port 8000) &
 BACK_PID=$!
 
 # Start frontend
