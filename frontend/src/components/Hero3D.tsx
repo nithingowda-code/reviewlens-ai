@@ -1,45 +1,16 @@
-import { useMemo, useRef, useState } from 'react'
+import React, { useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
 import { useReducedMotionPref } from '../lib/utils'
 
-interface RoamingShapeSpec {
+interface ProductSpec {
   id: number
-  kind: 'box' | 'star' | 'torus' | 'icosahedron' | 'capsule'
+  kind: 'headphones' | 'parcel' | 'smartphone' | 'tumbler' | 'smartwatch'
   position: [number, number, number]
   velocity: [number, number, number]
   rotSpeed: [number, number, number]
   scale: number
-  color: string
-  roughness: number
-  metalness: number
-  wireframe?: boolean
-}
-
-function createStarGeometry(): THREE.ExtrudeGeometry {
-  const shape = new THREE.Shape()
-  const outerRadius = 0.56
-  const innerRadius = 0.25
-  const points = 5
-  for (let i = 0; i < points * 2; i++) {
-    const r = i % 2 === 0 ? outerRadius : innerRadius
-    const angle = (i * Math.PI) / points - Math.PI / 2
-    const x = Math.cos(angle) * r
-    const y = Math.sin(angle) * r
-    if (i === 0) shape.moveTo(x, y)
-    else shape.lineTo(x, y)
-  }
-  shape.closePath()
-  const geo = new THREE.ExtrudeGeometry(shape, {
-    depth: 0.18,
-    bevelEnabled: true,
-    bevelThickness: 0.06,
-    bevelSize: 0.05,
-    bevelSegments: 3,
-  })
-  geo.center()
-  return geo
 }
 
 function StudioDust({ count }: { count: number }) {
@@ -57,7 +28,7 @@ function StudioDust({ count }: { count: number }) {
 
   useFrame((state) => {
     if (!pointsRef.current) return
-    pointsRef.current.rotation.y = state.clock.elapsedTime * 0.025
+    pointsRef.current.rotation.y = state.clock.elapsedTime * 0.02
   })
 
   return (
@@ -71,72 +42,249 @@ function StudioDust({ count }: { count: number }) {
         />
       </bufferGeometry>
       <pointsMaterial
-        size={0.04}
+        size={0.035}
         color="#a1a1aa"
         transparent
-        opacity={0.45}
+        opacity={0.4}
         sizeAttenuation
       />
     </points>
   )
 }
 
-function FreeRoamingObject({
-  spec,
-  starGeo,
-}: {
-  spec: RoamingShapeSpec
-  starGeo: THREE.ExtrudeGeometry
-}) {
-  const meshRef = useRef<THREE.Mesh>(null)
+/** Procedural 3D Over-Ear Wireless Headphones */
+function HeadphonesModel({ hovered }: { hovered: boolean }) {
+  return (
+    <group>
+      {/* Headband arch */}
+      <mesh position={[0, 0.15, 0]} rotation={[0, 0, 0]}>
+        <torusGeometry args={[0.52, 0.065, 16, 40, Math.PI]} />
+        <meshStandardMaterial color="#1f2937" roughness={0.35} metalness={0.4} />
+      </mesh>
+      {/* Inner headband cushion */}
+      <mesh position={[0, 0.14, 0]}>
+        <torusGeometry args={[0.47, 0.04, 12, 32, Math.PI]} />
+        <meshStandardMaterial color="#ff4d00" roughness={0.6} />
+      </mesh>
+      {/* Left Earcup */}
+      <group position={[-0.52, -0.02, 0]} rotation={[0, 0, Math.PI / 2]}>
+        <mesh>
+          <cylinderGeometry args={[0.25, 0.25, 0.14, 24]} />
+          <meshStandardMaterial
+            color={hovered ? '#ff5c1a' : '#27272a'}
+            roughness={0.25}
+            metalness={0.7}
+          />
+        </mesh>
+        <mesh position={[0, -0.08, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.19, 0.06, 14, 28]} />
+          <meshStandardMaterial color="#111113" roughness={0.85} />
+        </mesh>
+      </group>
+      {/* Right Earcup */}
+      <group position={[0.52, -0.02, 0]} rotation={[0, 0, -Math.PI / 2]}>
+        <mesh>
+          <cylinderGeometry args={[0.25, 0.25, 0.14, 24]} />
+          <meshStandardMaterial
+            color={hovered ? '#ff5c1a' : '#27272a'}
+            roughness={0.25}
+            metalness={0.7}
+          />
+        </mesh>
+        <mesh position={[0, -0.08, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.19, 0.06, 14, 28]} />
+          <meshStandardMaterial color="#111113" roughness={0.85} />
+        </mesh>
+      </group>
+    </group>
+  )
+}
+
+/** Procedural 3D Delivery Parcel Box with Tape & Shipping Label */
+function ParcelBoxModel({ hovered }: { hovered: boolean }) {
+  return (
+    <group>
+      {/* Kraft cardboard body */}
+      <mesh>
+        <boxGeometry args={[1.0, 0.78, 0.82]} />
+        <meshStandardMaterial
+          color={hovered ? '#d99b52' : '#c68b45'}
+          roughness={0.85}
+          metalness={0.05}
+        />
+      </mesh>
+      {/* Top packing tape */}
+      <mesh position={[0, 0.395, 0]}>
+        <boxGeometry args={[1.01, 0.02, 0.18]} />
+        <meshStandardMaterial color="#f5e6c8" roughness={0.4} transparent opacity={0.9} />
+      </mesh>
+      {/* Orange brand tape accent */}
+      <mesh position={[0, 0.36, 0.415]}>
+        <boxGeometry args={[0.22, 0.08, 0.01]} />
+        <meshStandardMaterial color="#ff4d00" roughness={0.35} />
+      </mesh>
+      {/* White shipping label */}
+      <mesh position={[-0.2, 0.06, 0.416]}>
+        <boxGeometry args={[0.38, 0.28, 0.01]} />
+        <meshStandardMaterial color="#f8fafc" roughness={0.7} />
+      </mesh>
+      {/* Label barcode lines */}
+      <mesh position={[-0.2, 0.02, 0.424]}>
+        <boxGeometry args={[0.28, 0.06, 0.005]} />
+        <meshStandardMaterial color="#18181b" roughness={0.8} />
+      </mesh>
+    </group>
+  )
+}
+
+/** Procedural 3D Smartphone with Screen & Camera Bump */
+function SmartphoneModel({ hovered }: { hovered: boolean }) {
+  return (
+    <group>
+      {/* Titanium frame */}
+      <mesh>
+        <boxGeometry args={[0.56, 1.08, 0.07]} />
+        <meshStandardMaterial color="#a1a1aa" roughness={0.2} metalness={0.88} />
+      </mesh>
+      {/* OLED Screen */}
+      <mesh position={[0, 0, 0.038]}>
+        <boxGeometry args={[0.51, 1.02, 0.01]} />
+        <meshPhysicalMaterial
+          color={hovered ? '#1d4ed8' : '#0f172a'}
+          emissive={hovered ? '#2563eb' : '#1e293b'}
+          emissiveIntensity={hovered ? 0.8 : 0.35}
+          roughness={0.08}
+          clearcoat={1}
+        />
+      </mesh>
+      {/* Camera module on back */}
+      <mesh position={[0.14, 0.36, -0.045]}>
+        <boxGeometry args={[0.2, 0.22, 0.025]} />
+        <meshStandardMaterial color="#27272a" roughness={0.3} metalness={0.7} />
+      </mesh>
+      <mesh position={[0.1, 0.4, -0.06]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.04, 0.04, 0.015, 16]} />
+        <meshStandardMaterial color="#09090b" roughness={0.1} metalness={0.9} />
+      </mesh>
+      <mesh position={[0.18, 0.31, -0.06]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.04, 0.04, 0.015, 16]} />
+        <meshStandardMaterial color="#09090b" roughness={0.1} metalness={0.9} />
+      </mesh>
+    </group>
+  )
+}
+
+/** Procedural 3D Insulated Coffee Tumbler */
+function TumblerModel({ hovered }: { hovered: boolean }) {
+  return (
+    <group>
+      {/* Tapered stainless steel body */}
+      <mesh position={[0, -0.05, 0]}>
+        <cylinderGeometry args={[0.3, 0.23, 0.92, 28]} />
+        <meshStandardMaterial
+          color={hovered ? '#ff4d00' : '#0ea5e9'}
+          roughness={0.28}
+          metalness={0.65}
+        />
+      </mesh>
+      {/* Stainless rim */}
+      <mesh position={[0, 0.42, 0]}>
+        <cylinderGeometry args={[0.305, 0.305, 0.06, 28]} />
+        <meshStandardMaterial color="#e4e4e7" roughness={0.15} metalness={0.92} />
+      </mesh>
+      {/* Matte black sip lid */}
+      <mesh position={[0, 0.48, 0]}>
+        <cylinderGeometry args={[0.29, 0.29, 0.08, 28]} />
+        <meshStandardMaterial color="#18181b" roughness={0.55} />
+      </mesh>
+    </group>
+  )
+}
+
+/** Procedural 3D Smartwatch */
+function SmartwatchModel({ hovered }: { hovered: boolean }) {
+  return (
+    <group>
+      {/* Silicone band */}
+      <mesh>
+        <boxGeometry args={[0.34, 1.28, 0.08]} />
+        <meshStandardMaterial color="#27272a" roughness={0.75} />
+      </mesh>
+      {/* Watch aluminum case */}
+      <mesh position={[0, 0, 0.03]}>
+        <boxGeometry args={[0.48, 0.56, 0.14]} />
+        <meshStandardMaterial color="#d4d4d8" roughness={0.2} metalness={0.85} />
+      </mesh>
+      {/* Watch face */}
+      <mesh position={[0, 0, 0.105]}>
+        <boxGeometry args={[0.41, 0.49, 0.01]} />
+        <meshPhysicalMaterial
+          color={hovered ? '#10b981' : '#09090b'}
+          emissive={hovered ? '#059669' : '#18181b'}
+          emissiveIntensity={0.6}
+          roughness={0.05}
+          clearcoat={1}
+        />
+      </mesh>
+      {/* Digital crown */}
+      <mesh position={[0.26, 0.08, 0.03]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[0.045, 0.045, 0.05, 16]} />
+        <meshStandardMaterial color="#ff4d00" roughness={0.3} metalness={0.6} />
+      </mesh>
+    </group>
+  )
+}
+
+function FreeRoamingProduct({ spec }: { spec: ProductSpec }) {
+  const groupRef = useRef<THREE.Group>(null)
   const velRef = useRef(new THREE.Vector3(...spec.velocity))
   const [hovered, setHovered] = useState(false)
 
   useFrame((state, delta) => {
-    const mesh = meshRef.current
-    if (!mesh) return
+    const grp = groupRef.current
+    if (!grp) return
     const dt = Math.min(delta, 0.05)
 
     // Move freely across 3D volume
-    mesh.position.addScaledVector(velRef.current, dt)
+    grp.position.addScaledVector(velRef.current, dt)
 
-    const bounds = { x: 2.8, y: 2.1, z: 1.8 }
-    if (mesh.position.x > bounds.x || mesh.position.x < -bounds.x) {
+    const bounds = { x: 2.75, y: 2.0, z: 1.7 }
+    if (grp.position.x > bounds.x || grp.position.x < -bounds.x) {
       velRef.current.x *= -1
-      mesh.position.x = THREE.MathUtils.clamp(mesh.position.x, -bounds.x, bounds.x)
+      grp.position.x = THREE.MathUtils.clamp(grp.position.x, -bounds.x, bounds.x)
     }
-    if (mesh.position.y > bounds.y || mesh.position.y < -bounds.y) {
+    if (grp.position.y > bounds.y || grp.position.y < -bounds.y) {
       velRef.current.y *= -1
-      mesh.position.y = THREE.MathUtils.clamp(mesh.position.y, -bounds.y, bounds.y)
+      grp.position.y = THREE.MathUtils.clamp(grp.position.y, -bounds.y, bounds.y)
     }
-    if (mesh.position.z > bounds.z || mesh.position.z < -bounds.z) {
+    if (grp.position.z > bounds.z || grp.position.z < -bounds.z) {
       velRef.current.z *= -1
-      mesh.position.z = THREE.MathUtils.clamp(mesh.position.z, -bounds.z, bounds.z)
+      grp.position.z = THREE.MathUtils.clamp(grp.position.z, -bounds.z, bounds.z)
     }
 
     // Cursor push interaction
     const cursorX = state.pointer.x * 3.0
     const cursorY = state.pointer.y * 2.2
-    const dx = mesh.position.x - cursorX
-    const dy = mesh.position.y - cursorY
+    const dx = grp.position.x - cursorX
+    const dy = grp.position.y - cursorY
     const distSq = dx * dx + dy * dy
-    if (distSq < 1.8 && distSq > 0.01) {
-      const push = (1.2 / distSq) * dt * 0.5
-      velRef.current.x = THREE.MathUtils.clamp(velRef.current.x + dx * push, -1.25, 1.25)
-      velRef.current.y = THREE.MathUtils.clamp(velRef.current.y + dy * push, -1.25, 1.25)
+    if (distSq < 1.9 && distSq > 0.01) {
+      const push = (1.3 / distSq) * dt * 0.5
+      velRef.current.x = THREE.MathUtils.clamp(velRef.current.x + dx * push, -1.2, 1.2)
+      velRef.current.y = THREE.MathUtils.clamp(velRef.current.y + dy * push, -1.2, 1.2)
     }
 
-    mesh.rotation.x += spec.rotSpeed[0] * dt
-    mesh.rotation.y += spec.rotSpeed[1] * dt
-    mesh.rotation.z += spec.rotSpeed[2] * dt
+    grp.rotation.x += spec.rotSpeed[0] * dt
+    grp.rotation.y += spec.rotSpeed[1] * dt
+    grp.rotation.z += spec.rotSpeed[2] * dt
 
-    const targetScale = hovered ? spec.scale * 1.2 : spec.scale
-    mesh.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), 0.12)
+    const targetScale = hovered ? spec.scale * 1.18 : spec.scale
+    grp.scale.lerp(new THREE.Vector3(targetScale, targetScale, targetScale), 0.12)
   })
 
   return (
-    <mesh
-      ref={meshRef}
+    <group
+      ref={groupRef}
       position={spec.position}
       scale={spec.scale}
       onPointerOver={(e) => {
@@ -149,83 +297,57 @@ function FreeRoamingObject({
         document.body.style.cursor = 'auto'
       }}
     >
-      {spec.kind === 'box' && <boxGeometry args={[0.92, 0.92, 0.92]} />}
-      {spec.kind === 'star' && <primitive object={starGeo} attach="geometry" />}
-      {spec.kind === 'torus' && <torusGeometry args={[0.56, 0.18, 24, 56]} />}
-      {spec.kind === 'icosahedron' && <icosahedronGeometry args={[0.62, 0]} />}
-      {spec.kind === 'capsule' && <capsuleGeometry args={[0.32, 0.7, 12, 24]} />}
-
-      <meshPhysicalMaterial
-        color={spec.color}
-        metalness={spec.metalness}
-        roughness={spec.roughness}
-        clearcoat={0.9}
-        clearcoatRoughness={0.12}
-        wireframe={Boolean(spec.wireframe)}
-      />
-    </mesh>
+      {spec.kind === 'headphones' && <HeadphonesModel hovered={hovered} />}
+      {spec.kind === 'parcel' && <ParcelBoxModel hovered={hovered} />}
+      {spec.kind === 'smartphone' && <SmartphoneModel hovered={hovered} />}
+      {spec.kind === 'tumbler' && <TumblerModel hovered={hovered} />}
+      {spec.kind === 'smartwatch' && <SmartwatchModel hovered={hovered} />}
+    </group>
   )
 }
 
-function StudioScene({ isMobile }: { isMobile: boolean }) {
-  const starGeo = useMemo(() => createStarGeometry(), [])
-
-  const shapes: RoamingShapeSpec[] = useMemo(
+function StudioProductsScene({ isMobile }: { isMobile: boolean }) {
+  const products: ProductSpec[] = useMemo(
     () => [
       {
         id: 1,
-        kind: 'box',
-        position: [-1.4, 0.9, 0.2],
-        velocity: [0.42, -0.28, 0.22],
-        rotSpeed: [0.4, 0.55, 0.2],
-        scale: 1.0,
-        color: '#ff4d00',
-        roughness: 0.25,
-        metalness: 0.15,
+        kind: 'headphones',
+        position: [-1.3, 0.9, 0.3],
+        velocity: [0.36, -0.24, 0.2],
+        rotSpeed: [0.28, 0.52, 0.16],
+        scale: 1.05,
       },
       {
         id: 2,
-        kind: 'star',
-        position: [1.3, 1.0, -0.3],
-        velocity: [-0.36, 0.31, -0.24],
-        rotSpeed: [0.25, 0.65, 0.3],
-        scale: 1.05,
-        color: '#f59e0b',
-        roughness: 0.18,
-        metalness: 0.65,
+        kind: 'parcel',
+        position: [1.3, 0.8, -0.2],
+        velocity: [-0.32, 0.28, -0.22],
+        rotSpeed: [0.22, 0.45, 0.18],
+        scale: 0.9,
       },
       {
         id: 3,
-        kind: 'torus',
-        position: [1.1, -1.1, 0.4],
-        velocity: [-0.32, 0.38, 0.28],
-        rotSpeed: [0.5, 0.35, 0.45],
-        scale: 0.95,
-        color: '#2563eb',
-        roughness: 0.22,
-        metalness: 0.45,
+        kind: 'smartphone',
+        position: [1.0, -1.0, 0.4],
+        velocity: [-0.3, 0.34, 0.26],
+        rotSpeed: [0.35, 0.42, 0.24],
+        scale: 0.98,
       },
       {
         id: 4,
-        kind: 'capsule',
-        position: [-1.3, -1.0, -0.6],
-        velocity: [0.38, 0.32, -0.26],
-        rotSpeed: [0.35, 0.45, 0.4],
+        kind: 'tumbler',
+        position: [-1.2, -0.95, -0.5],
+        velocity: [0.34, 0.28, -0.24],
+        rotSpeed: [0.26, 0.48, 0.22],
         scale: 0.95,
-        color: '#10b981',
-        roughness: 0.2,
-        metalness: 0.35,
       },
       {
         id: 5,
-        kind: 'icosahedron',
-        position: [0.0, 0.1, -0.8],
-        velocity: [-0.28, -0.34, 0.32],
-        rotSpeed: [0.3, 0.5, 0.25],
-        scale: 1.05,
-        color: '#d4d4d8',
-        roughness: 0.15,
-        metalness: 0.85,
+        kind: 'smartwatch',
+        position: [0.0, 0.05, -0.7],
+        velocity: [-0.26, -0.32, 0.28],
+        rotSpeed: [0.3, 0.5, 0.2],
+        scale: 1.0,
       },
     ],
     []
@@ -233,14 +355,14 @@ function StudioScene({ isMobile }: { isMobile: boolean }) {
 
   return (
     <>
-      <ambientLight intensity={0.85} />
-      <directionalLight position={[5, 8, 6]} intensity={1.8} color="#fff7ed" />
-      <directionalLight position={[-6, -4, 4]} intensity={0.9} color="#dbeafe" />
-      <pointLight position={[0, 3, 4]} intensity={1.2} color="#ffffff" />
+      <ambientLight intensity={0.95} />
+      <directionalLight position={[5, 8, 6]} intensity={1.9} color="#fff7ed" />
+      <directionalLight position={[-6, -4, 4]} intensity={1.0} color="#dbeafe" />
+      <pointLight position={[0, 3, 4]} intensity={1.3} color="#ffffff" />
 
-      <StudioDust count={isMobile ? 60 : 140} />
-      {shapes.slice(0, isMobile ? 4 : 5).map((spec) => (
-        <FreeRoamingObject key={spec.id} spec={spec} starGeo={starGeo} />
+      <StudioDust count={isMobile ? 55 : 130} />
+      {products.slice(0, isMobile ? 4 : 5).map((spec) => (
+        <FreeRoamingProduct key={spec.id} spec={spec} />
       ))}
 
       <OrbitControls
@@ -269,7 +391,7 @@ export default function Hero3D() {
         dpr={[1, 1.5]}
         gl={{ antialias: true, alpha: true }}
       >
-        <StudioScene isMobile={isMobile} />
+        <StudioProductsScene isMobile={isMobile} />
       </Canvas>
     </div>
   )
