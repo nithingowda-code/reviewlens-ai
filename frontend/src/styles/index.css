@@ -4,65 +4,85 @@
 
 @layer base {
   :root {
-    --bg-primary: #f8fafc;
-    --bg-card: rgba(255, 255, 255, 0.78);
-    --border-card: rgba(15, 23, 42, 0.1);
-    --text-primary: #0f172a;
-    --text-muted: #475569;
+    --bg-primary: #f5f4f0;
+    --bg-surface: #ffffff;
+    --bg-card: rgba(255, 255, 255, 0.9);
+    --border-card: rgba(17, 17, 19, 0.1);
+    --text-primary: #111113;
+    --text-muted: #52525b;
+    --accent: #ff4d00;
   }
 
   .dark {
-    --bg-primary: #060816;
-    --bg-card: rgba(13, 18, 38, 0.68);
+    --bg-primary: #0b0b0d;
+    --bg-surface: #131317;
+    --bg-card: rgba(20, 20, 25, 0.88);
     --border-card: rgba(255, 255, 255, 0.1);
-    --text-primary: #f1f5f9;
-    --text-muted: #94a3b8;
+    --text-primary: #f4f4f5;
+    --text-muted: #a1a1aa;
+    --accent: #ff5c1a;
   }
 
   body {
     font-family: 'Inter', system-ui, sans-serif;
     background-color: var(--bg-primary);
     color: var(--text-primary);
-    transition: background-color 0.35s ease, color 0.35s ease;
+    transition: background-color 0.3s ease, color 0.3s ease;
     overflow-x: hidden;
   }
 
   h1, h2, h3, h4, .font-display {
     font-family: 'Space Grotesk', system-ui, sans-serif;
+    letter-spacing: -0.025em;
+  }
+
+  code, pre, .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
   }
 }
 
 @layer components {
   .glass-card {
     background: var(--bg-card);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     border: 1px solid var(--border-card);
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
     transform-style: preserve-3d;
     @apply rounded-2xl transition-all duration-300;
   }
 
+  .dark .glass-card {
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+
   .glass-card-hover:hover {
-    transform: perspective(1000px) translateY(-4px) rotateX(2deg);
-    box-shadow: 0 18px 46px rgba(34, 211, 238, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-    border-color: rgba(34, 211, 238, 0.4);
+    transform: perspective(900px) translateY(-3px) rotateX(1.5deg);
+    border-color: rgba(255, 77, 0, 0.45);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.14);
   }
 
   .neon-gradient-text {
-    @apply bg-gradient-to-r from-cyan-400 via-violet-400 to-pink-500 bg-clip-text text-transparent;
+    color: var(--accent);
   }
 
   .shimmer-bg {
     background: linear-gradient(
       90deg,
-      rgba(148, 163, 184, 0.08) 25%,
-      rgba(34, 211, 238, 0.18) 50%,
-      rgba(148, 163, 184, 0.08) 75%
+      rgba(161, 161, 170, 0.08) 25%,
+      rgba(255, 77, 0, 0.14) 50%,
+      rgba(161, 161, 170, 0.08) 75%
     );
     background-size: 200% 100%;
     @apply animate-shimmer;
   }
+}
+
+.studio-grid {
+  background-image:
+    linear-gradient(to right, rgba(128, 128, 138, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(128, 128, 138, 0.07) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
 
 @keyframes shake {

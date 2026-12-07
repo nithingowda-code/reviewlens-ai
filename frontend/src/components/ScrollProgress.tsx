@@ -30,14 +30,14 @@ export function ScrollProgress() {
     <>
       <motion.div
         style={{ scaleX }}
-        className="fixed top-0 left-0 right-0 h-[3px] origin-left z-50 bg-gradient-to-r from-cyan-400 via-violet-500 to-pink-500"
+        className="fixed top-0 left-0 right-0 h-[2.5px] origin-left z-50 bg-gradient-to-r from-[#FF4D00] via-amber-500 to-emerald-500"
       />
       {!reduced && cursor.visible && (
         <div
           aria-hidden="true"
           className="pointer-events-none fixed inset-0 z-30 hidden lg:block transition-opacity duration-300"
           style={{
-            background: `radial-gradient(420px circle at ${cursor.x}px ${cursor.y}px, rgba(34, 211, 238, 0.07), rgba(139, 92, 246, 0.04) 40%, transparent 70%)`,
+            background: `radial-gradient(380px circle at ${cursor.x}px ${cursor.y}px, rgba(255, 77, 0, 0.05), transparent 70%)`,
           }}
         />
       )}
