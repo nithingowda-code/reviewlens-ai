@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+backend/.venv/
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Saved models (fine-tuned artifacts)
+backend/models/category_clf/
+backend/models/brand_clf/
+*.safetensors
+*.bin
+*.pt
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Env & logs
+.env
+*.log
+.DS_Store
