@@ -38,14 +38,15 @@
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
     border: 1px solid var(--border-card);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transform-style: preserve-3d;
     @apply rounded-2xl transition-all duration-300;
   }
 
   .glass-card-hover:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 14px 40px rgba(34, 211, 238, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-    border-color: rgba(34, 211, 238, 0.35);
+    transform: perspective(1000px) translateY(-4px) rotateX(2deg);
+    box-shadow: 0 18px 46px rgba(34, 211, 238, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    border-color: rgba(34, 211, 238, 0.4);
   }
 
   .neon-gradient-text {
