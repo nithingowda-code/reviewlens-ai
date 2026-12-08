@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { ArrowUpRight, Move3d, Star } from 'lucide-react'
+import { ArrowUpRight, Star } from 'lucide-react'
 import { useReducedMotionPref } from '../lib/utils'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -72,85 +72,69 @@ export default function Home() {
   const activeSample = LIVE_EXAMPLES[sampleIdx]
 
   return (
-    <div className="relative overflow-hidden studio-grid">
-      {/* Asymmetric Editorial Split Hero */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-16 lg:py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-          {/* Left Editorial Column */}
-          <div className="lg:col-span-6 space-y-7">
-            <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-zinc-600 dark:text-zinc-400">
-              <span className="w-2 h-2 rounded-full bg-[#FF4D00]" />
-              Transformer NLP · Real-Time Inference
-            </div>
+    <div className="relative overflow-hidden studio-grid min-h-screen">
+      {/* Full-Screen Roaming 3D Real-Life Products */}
+      <Suspense fallback={null}>
+        <Hero3D />
+      </Suspense>
 
-            <h1 className="font-display font-bold text-4xl sm:text-5xl xl:text-6xl leading-[1.06] tracking-tight">
-              Understand every product.{' '}
-              <span className="text-[#FF4D00]">Hear every customer.</span>
-            </h1>
-
-            <p className="text-base sm:text-lg text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-xl">
-              Classify Amazon listings by category and brand, decode 1–5 star customer
-              sentiment with aspect-level precision, and inspect token-by-token attributions.
-            </p>
-
-            {/* Tactile CTAs */}
-            <div className="flex flex-wrap items-center gap-3.5">
-              <Link
-                to="/analyzer"
-                className="group inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-display font-semibold text-white bg-[#FF4D00] hover:bg-[#e04400] shadow-lg shadow-[#FF4D00]/20 active:scale-[0.98] transition-all"
-              >
-                Analyze now
-                <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-              </Link>
-
-              <Link
-                to="/dashboard"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-display font-semibold border border-black/15 dark:border-white/15 hover:border-[#FF4D00]/60 bg-white/60 dark:bg-white/[0.03] transition-colors"
-              >
-                Batch CSV Upload
-              </Link>
-            </div>
-
-            {/* Live Cycling Inference Preview Card */}
-            <div className="glass-card p-4 max-w-xl">
-              <div className="flex items-center justify-between text-[11px] font-mono text-zinc-500 dark:text-zinc-400 mb-2">
-                <span>LIVE OUTPUT PREVIEW</span>
-                <span className="text-[#FF4D00]">{activeSample.tag}</span>
-              </div>
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={sampleIdx}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.25 }}
-                  className="space-y-1"
-                >
-                  <p className="text-sm font-medium truncate">{activeSample.title}</p>
-                  <p className="text-xs font-mono text-emerald-600 dark:text-emerald-400">
-                    → {activeSample.result}
-                  </p>
-                </motion.div>
-              </AnimatePresence>
-            </div>
+      {/* Editorial Hero */}
+      <section className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-16 pb-20 lg:py-24">
+        <div className="max-w-3xl space-y-7">
+          <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-zinc-600 dark:text-zinc-400">
+            <span className="w-2 h-2 rounded-full bg-[#FF4D00]" />
+            Transformer NLP · Real-Time Inference
           </div>
 
-          {/* Right Interactive 3D Studio Stage */}
-          <div className="lg:col-span-6">
-            <div className="relative h-[380px] sm:h-[460px] lg:h-[520px] rounded-3xl border border-black/10 dark:border-white/10 bg-gradient-to-br from-black/[0.03] to-black/[0.08] dark:from-white/[0.02] dark:to-white/[0.05] overflow-hidden">
-              <Suspense fallback={null}>
-                <Hero3D />
-              </Suspense>
-              <div className="pointer-events-none absolute bottom-4 left-4 right-4 flex items-center justify-between text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/75 dark:bg-black/50 backdrop-blur-sm border border-black/10 dark:border-white/10">
-                  <Move3d className="w-3.5 h-3.5 text-[#FF4D00]" />
-                  Drag to orbit · Hover objects to interact
-                </span>
-                <span className="hidden sm:inline px-2.5 py-1 rounded-md bg-white/75 dark:bg-black/50 backdrop-blur-sm border border-black/10 dark:border-white/10">
-                  60fps WebGL
-                </span>
-              </div>
+          <h1 className="font-display font-bold text-4xl sm:text-6xl xl:text-7xl leading-[1.05] tracking-tight">
+            Understand every product.{' '}
+            <span className="text-[#FF4D00]">Hear every customer.</span>
+          </h1>
+
+          <p className="text-base sm:text-lg text-zinc-600 dark:text-zinc-300 leading-relaxed max-w-xl">
+            Classify Amazon listings by category and brand, decode 1–5 star customer
+            sentiment with aspect-level precision, and inspect token-by-token attributions.
+          </p>
+
+          {/* Tactile CTAs */}
+          <div className="flex flex-wrap items-center gap-3.5">
+            <Link
+              to="/analyzer"
+              className="group inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-display font-semibold text-white bg-[#FF4D00] hover:bg-[#e04400] shadow-lg shadow-[#FF4D00]/20 active:scale-[0.98] transition-all"
+            >
+              Analyze now
+              <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+            </Link>
+
+            <Link
+              to="/dashboard"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-display font-semibold border border-black/15 dark:border-white/15 hover:border-[#FF4D00]/60 bg-white/75 dark:bg-[#141419]/80 backdrop-blur-md transition-colors"
+            >
+              Batch CSV Upload
+            </Link>
+          </div>
+
+          {/* Live Cycling Inference Preview Card */}
+          <div className="glass-card p-4 max-w-xl">
+            <div className="flex items-center justify-between text-[11px] font-mono text-zinc-500 dark:text-zinc-400 mb-2">
+              <span>LIVE OUTPUT PREVIEW</span>
+              <span className="text-[#FF4D00]">{activeSample.tag}</span>
             </div>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={sampleIdx}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.25 }}
+                className="space-y-1"
+              >
+                <p className="text-sm font-medium truncate">{activeSample.title}</p>
+                <p className="text-xs font-mono text-emerald-600 dark:text-emerald-400">
+                  → {activeSample.result}
+                </p>
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
       </section>
@@ -158,7 +142,7 @@ export default function Home() {
       {/* Crisp Ticker Strip */}
       <section
         aria-label="Sample predictions stream"
-        className="py-3.5 border-y border-black/10 dark:border-white/10 bg-white/50 dark:bg-white/[0.02] overflow-hidden"
+        className="relative z-10 py-3.5 border-y border-black/10 dark:border-white/10 bg-white/60 dark:bg-[#0b0b0d]/70 backdrop-blur-sm overflow-hidden"
       >
         <div className="flex w-max animate-marquee gap-6">
           {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
@@ -174,7 +158,7 @@ export default function Home() {
       </section>
 
       {/* 3-Step Pipeline */}
-      <section ref={pipelineRef} className="max-w-7xl mx-auto px-4 sm:px-6 py-20">
+      <section ref={pipelineRef} className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 py-20">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
           <div>
             <p className="text-xs font-mono uppercase tracking-widest text-[#FF4D00]">
