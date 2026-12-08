@@ -54,6 +54,11 @@ def explain_sentiment(text: str, base_expected_stars: float, max_eval_tokens: in
     return [{"token": tok, "score": sc} for tok, sc in zip(tokens, norm_scores)]
 
 
+def explain_sentiment_attention(text: str) -> list[dict[str, Any]]:
+    """Extract normalized final-layer [CLS] self-attention weights from BERT."""
+    return sentiment_service.extract_cls_attention(text)
+
+
 def explain_product(
     title: str,
     description: str,
@@ -93,3 +98,8 @@ def explain_product(
 
     norm_scores = _normalize_scores(raw_scores)
     return [{"token": tok, "score": sc} for tok, sc in zip(tokens, norm_scores)]
+
+
+def explain_sentiment_attention(text: str) -> list[dict[str, Any]]:
+    """Extract normalized final-layer [CLS] self-attention weights from BERT."""
+    return sentiment_service.extract_cls_attention(text)

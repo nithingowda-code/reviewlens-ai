@@ -49,13 +49,28 @@ export interface AspectSentiment {
   evidence: string
 }
 
+export interface EmotionScore {
+  label: string
+  score: number
+}
+
+export interface HelpfulnessScore {
+  score: number
+  label: string
+  word_count: number
+  lexical_diversity: number
+}
+
 export interface ReviewAnalyzeResponse {
   sentiment: 'Positive' | 'Neutral' | 'Negative'
   confidence: number
   stars: number
   star_probs: number[]
   explanation: TokenScore[]
+  attention_explanation?: TokenScore[]
   aspects: AspectSentiment[]
+  emotions?: EmotionScore[]
+  helpfulness?: HelpfulnessScore | null
   latency_ms: number
   model_mode: 'zero-shot' | 'fine-tuned'
 }
@@ -72,6 +87,15 @@ export interface BatchRowResult {
   sentiment?: string | null
   sentiment_confidence?: number | null
   stars?: number | null
+  cluster_id?: number | null
+  pca_x?: number | null
+  pca_y?: number | null
+}
+
+export interface ClusterSummary {
+  cluster_id: number
+  label: string
+  size: number
 }
 
 export interface BatchSummary {
@@ -86,6 +110,7 @@ export interface BatchSummary {
   sentiment_by_category: { category: string; Positive: number; Neutral: number; Negative: number }[]
   top_positive_keywords: { word: string; count: number }[]
   top_negative_keywords: { word: string; count: number }[]
+  clusters?: ClusterSummary[]
 }
 
 export interface BatchAnalyzeResponse {
@@ -103,6 +128,13 @@ export interface ClassMetric {
   support: number
 }
 
+export interface ModelBenchmark {
+  model: string
+  accuracy: number
+  macro_f1: number
+  avg_latency_ms: number
+}
+
 export interface MetricsResponse {
   is_demo_evaluation: boolean
   note: string
@@ -112,6 +144,7 @@ export interface MetricsResponse {
   labels: string[]
   confusion_matrix: number[][]
   per_class: ClassMetric[]
+  model_comparison?: ModelBenchmark[]
 }
 
 export interface SampleItem {

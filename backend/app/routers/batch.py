@@ -10,6 +10,7 @@ from fastapi import APIRouter, File, HTTPException, UploadFile
 from app.config import BATCH_CHUNK_SIZE, BATCH_MAX_ROWS, get_model_mode
 from app.schemas import BatchAnalyzeResponse, BatchRowResult, BatchSummary
 from app.services.classifier import STOPWORDS, classifier_service
+from app.services.embeddings import embedding_service
 from app.services.sentiment import sentiment_service
 
 logger = logging.getLogger("reviewlens.router.batch")
@@ -224,6 +225,17 @@ async def analyze_batch(file: UploadFile = File(...)) -> BatchAnalyzeResponse:
         for cat, vals in sent_by_cat.items()
     ]
 
+    # Run BERT Embeddings + K-Means + 2D PCA Clustering across processed rows
+    row_texts = [
+        f"{r.title or ''} {r.description or ''} {r.review or ''}".strip() or "item"
+        for r in rows_data
+    ]
+    cluster_result = embedding_service.cluster_and_project(row_texts, n_clusters=4)
+    for row_obj, pt in zip(rows_data, cluster_result["points"]):
+        row_obj.cluster_id = pt["cluster_id"]
+        row_obj.pca_x = pt["pca_x"]
+        row_obj.pca_y = pt["pca_y"]
+
     summary = BatchSummary(
         total_rows=total_rows,
         processed_rows=len(rows_data),
@@ -236,6 +248,7 @@ async def analyze_batch(file: UploadFile = File(...)) -> BatchAnalyzeResponse:
         sentiment_by_category=sentiment_by_category,
         top_positive_keywords=_extract_top_keywords(pos_texts),
         top_negative_keywords=_extract_top_keywords(neg_texts),
+        clusters=cluster_result["clusters"],
     )
 
     latency_ms = round((time.perf_counter() - start) * 1000.0, 2)

@@ -65,6 +65,7 @@ export default function Analyzer() {
   const [reviewError, setReviewError] = useState<string | null>(null)
   const [shakeNegative, setShakeNegative] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [xaiMode, setXaiMode] = useState<'occlusion' | 'attention'>('occlusion')
 
   const typingTimerRef = useRef<number | null>(null)
 
@@ -971,17 +972,117 @@ export default function Analyzer() {
                   </div>
                 )}
 
-                {/* Explainability */}
+                {/* Emotions & Review Helpfulness */}
+                {(reviewResult.emotions?.length || reviewResult.helpfulness) && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {reviewResult.emotions && reviewResult.emotions.length > 0 && (
+                      <div className="glass-card p-6 space-y-3">
+                        <h3 className="font-display font-semibold text-base">
+                          Emotion Breakdown (DistilRoBERTa)
+                        </h3>
+                        <div className="space-y-2.5">
+                          {reviewResult.emotions.map((em) => (
+                            <div key={em.label} className="space-y-1">
+                              <div className="flex justify-between text-xs">
+                                <span className="font-medium">{em.label}</span>
+                                <span className="font-mono">{(em.score * 100).toFixed(1)}%</span>
+                              </div>
+                              <div className="h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+                                <div
+                                  className="h-full rounded-full bg-[#FF4D00]"
+                                  style={{ width: `${Math.round(em.score * 100)}%` }}
+                                />
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {reviewResult.helpfulness && (
+                      <div className="glass-card p-6 flex flex-col justify-between space-y-4">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <p className="text-xs font-mono uppercase text-zinc-500 dark:text-zinc-400">
+                              Review Authenticity &amp; Quality
+                            </p>
+                            <h3 className="font-display font-bold text-xl mt-1">
+                              {reviewResult.helpfulness.label}
+                            </h3>
+                          </div>
+                          <span className="font-display font-bold text-3xl text-[#FF4D00]">
+                            {reviewResult.helpfulness.score}/100
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-3 text-xs pt-2 border-t border-black/10 dark:border-white/10">
+                          <div>
+                            <span className="text-zinc-500 dark:text-zinc-400">Word Count</span>
+                            <p className="font-mono font-semibold text-sm mt-0.5">
+                              {reviewResult.helpfulness.word_count} words
+                            </p>
+                          </div>
+                          <div>
+                            <span className="text-zinc-500 dark:text-zinc-400">Lexical Diversity</span>
+                            <p className="font-mono font-semibold text-sm mt-0.5">
+                              {Math.round(reviewResult.helpfulness.lexical_diversity * 100)}%
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Explainability (Occlusion vs Self-Attention Toggle) */}
                 <div className="glass-card p-6 space-y-3">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="font-display font-semibold text-base">
                       Token-Level Explainability
                     </h3>
-                    <span className="text-xs text-slate-400">
-                      Green = positive push · Red = negative push
-                    </span>
+                    <div className="flex items-center gap-2">
+                      {reviewResult.attention_explanation &&
+                        reviewResult.attention_explanation.length > 0 && (
+                          <div className="inline-flex p-0.5 rounded-lg bg-black/[0.04] dark:bg-white/[0.05] border border-black/10 dark:border-white/10 text-xs">
+                            <button
+                              type="button"
+                              onClick={() => setXaiMode('occlusion')}
+                              className={cn(
+                                'px-2.5 py-1 rounded-md transition-colors',
+                                xaiMode === 'occlusion'
+                                  ? 'bg-[#FF4D00] text-white'
+                                  : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-white'
+                              )}
+                            >
+                              Occlusion Impact
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setXaiMode('attention')}
+                              className={cn(
+                                'px-2.5 py-1 rounded-md transition-colors',
+                                xaiMode === 'attention'
+                                  ? 'bg-[#FF4D00] text-white'
+                                  : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-white'
+                              )}
+                            >
+                              BERT [CLS] Attention
+                            </button>
+                          </div>
+                        )}
+                      <span className="text-xs text-slate-400">
+                        {xaiMode === 'occlusion'
+                          ? 'Green = positive push · Red = negative push'
+                          : 'Intensity = final-layer [CLS] attention weight'}
+                      </span>
+                    </div>
                   </div>
-                  <HighlightedText tokens={reviewResult.explanation} />
+                  <HighlightedText
+                    tokens={
+                      xaiMode === 'attention' && reviewResult.attention_explanation?.length
+                        ? reviewResult.attention_explanation
+                        : reviewResult.explanation
+                    }
+                  />
                 </div>
               </motion.div>
             )}

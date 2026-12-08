@@ -1,6 +1,7 @@
 import logging
 import threading
 from typing import Any
+import torch
 from transformers import AutoTokenizer, pipeline
 
 from app.config import (
@@ -47,6 +48,7 @@ class SentimentService:
                         tokenizer=tok,
                         top_k=None,
                         device=device,
+                        model_kwargs={"attn_implementation": "eager"},
                     )
                     self._tokenizer = tok
                     self._pipe = pipe
@@ -138,6 +140,50 @@ class SentimentService:
             raw = out if isinstance(out, list) else [out]
             results.append(self._parse_scores(raw))
         return results
+
+    def extract_cls_attention(self, text: str) -> list[dict[str, Any]]:
+        """Extract final-layer [CLS] self-attention weights aggregated to whole words."""
+        self._ensure_loaded()
+        try:
+            model = self._pipe.model
+            device = next(model.parameters()).device
+            enc = self._tokenizer(
+                text,
+                truncation=True,
+                max_length=MAX_TOKENS,
+                return_tensors="pt",
+            )
+            enc_dev = {k: v.to(device) for k, v in enc.items()}
+            with torch.no_grad():
+                out = model(**enc_dev, output_attentions=True)
+            if not out.attentions:
+                return []
+            # Average across all attention heads in the last layer for [CLS] (index 0)
+            last_attn = out.attentions[-1][0].mean(dim=0)[0].detach().cpu().tolist()
+            input_ids = enc["input_ids"][0].tolist()
+            tokens = self._tokenizer.convert_ids_to_tokens(input_ids)
+
+            words: list[dict[str, Any]] = []
+            for tok, weight in zip(tokens, last_attn):
+                if tok in {"[CLS]", "[SEP]", "[PAD]", "<s>", "</s>", "<pad>"}:
+                    continue
+                if tok.startswith("##") and words:
+                    words[-1]["token"] += tok[2:]
+                    words[-1]["score"] = max(words[-1]["score"], float(weight))
+                elif tok.startswith("▁") or tok.startswith("Ġ"):
+                    words.append({"token": tok[1:], "score": float(weight)})
+                else:
+                    words.append({"token": tok, "score": float(weight)})
+
+            max_w = max((w["score"] for w in words), default=0.0) or 1.0
+            return [
+                {"token": w["token"], "score": round(w["score"] / max_w, 4)}
+                for w in words
+                if w["token"]
+            ]
+        except Exception as exc:
+            logger.warning("Attention extraction failed: %s", exc)
+            return []
 
 
 sentiment_service = SentimentService()

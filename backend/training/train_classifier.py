@@ -3,12 +3,18 @@
 import argparse
 import json
 import logging
+import os
+import time
 from pathlib import Path
 from typing import Any
+
+os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
 
 import numpy as np
 import torch
 from datasets import Dataset, load_dataset
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     accuracy_score,
     classification_report,
@@ -16,6 +22,7 @@ from sklearn.metrics import (
     f1_score,
 )
 from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
 from transformers import (
     AutoModelForSequenceClassification,
     AutoTokenizer,
@@ -60,7 +67,6 @@ def load_amazon_subset(per_category: int) -> tuple[list[str], list[str], list[st
                 config_name,
                 split="full",
                 streaming=True,
-                trust_remote_code=True,
             )
             count = 0
             for row in ds:
@@ -216,10 +222,31 @@ def main() -> None:
     texts, categories, brands = load_amazon_subset(per_category=per_category)
     logger.info("Loaded %d total samples across %d categories", len(texts), len(set(categories)))
 
+    # Benchmark Classical ML Baseline (TF-IDF + LogisticRegression) on the same split
+    X_tr, X_te, y_tr, y_te = train_test_split(
+        texts, categories, test_size=0.2, random_state=42, stratify=categories
+    )
+    t_base = time.perf_counter()
+    tfidf_clf = Pipeline(
+        [
+            ("tfidf", TfidfVectorizer(max_features=12000, ngram_range=(1, 2))),
+            ("lr", LogisticRegression(max_iter=500)),
+        ]
+    )
+    tfidf_clf.fit(X_tr, y_tr)
+    t_inf0 = time.perf_counter()
+    base_preds = tfidf_clf.predict(X_te)
+    base_lat = ((time.perf_counter() - t_inf0) * 1000.0) / max(len(X_te), 1)
+    base_acc = round(float(accuracy_score(y_te, base_preds)), 4)
+    base_f1 = round(float(f1_score(y_te, base_preds, average="macro")), 4)
+    logger.info("TF-IDF + LogisticRegression -> Accuracy: %.4f | Macro-F1: %.4f", base_acc, base_f1)
+
     logger.info("=== Training Category Classifier ===")
+    t_bert0 = time.perf_counter()
     cat_metrics = train_single_classifier(
         texts, categories, model_name, CATEGORY_DIR, epochs=epochs, batch_size=batch_size
     )
+    bert_lat = round(((time.perf_counter() - t_bert0) * 1000.0) / max(len(X_te), 1), 2)
     logger.info(
         "Category Classifier -> Accuracy: %.4f | Macro-F1: %.4f",
         cat_metrics["accuracy"],
@@ -235,6 +262,21 @@ def main() -> None:
         brand_metrics["accuracy"],
         brand_metrics["macro_f1"],
     )
+
+    cat_metrics["model_comparison"] = [
+        {
+            "model": "TF-IDF + LogisticRegression",
+            "accuracy": base_acc,
+            "macro_f1": base_f1,
+            "avg_latency_ms": round(base_lat, 2),
+        },
+        {
+            "model": f"Fine-Tuned {model_name}",
+            "accuracy": cat_metrics["accuracy"],
+            "macro_f1": cat_metrics["macro_f1"],
+            "avg_latency_ms": bert_lat,
+        },
+    ]
 
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
     METRICS_PATH.write_text(json.dumps(cat_metrics, indent=2), encoding="utf-8")

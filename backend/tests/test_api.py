@@ -51,6 +51,8 @@ def test_analyze_product_multiple_inputs():
         if expected_brand != "Generic":
             assert data["brand"]["label"] == expected_brand
         assert len(data["explanation"]) > 0
+        assert "buyer_insights" in data
+        assert 0 <= data["buyer_insights"]["clarity_score"] <= 100
         assert data["latency_ms"] > 0
 
 
@@ -72,6 +74,9 @@ def test_analyze_review_sentiments_and_aspects():
     assert pos_data["stars"] >= 4
     assert len(pos_data["star_probs"]) == 5
     assert len(pos_data["explanation"]) > 0
+    assert len(pos_data["attention_explanation"]) > 0
+    assert len(pos_data["emotions"]) > 0
+    assert pos_data["helpfulness"]["score"] >= 50
     assert any(a["aspect"] in {"quality", "price", "delivery"} for a in pos_data["aspects"])
 
     neg = client.post(

@@ -81,13 +81,28 @@ class AspectSentiment(BaseModel):
     evidence: str
 
 
+class EmotionScore(BaseModel):
+    label: str
+    score: float
+
+
+class HelpfulnessScore(BaseModel):
+    score: int = Field(..., ge=0, le=100)
+    label: str
+    word_count: int
+    lexical_diversity: float
+
+
 class ReviewAnalyzeResponse(BaseModel):
     sentiment: Literal["Positive", "Neutral", "Negative"]
     confidence: float
     stars: int = Field(..., ge=1, le=5)
     star_probs: list[float] = Field(..., min_length=5, max_length=5)
     explanation: list[TokenScore]
+    attention_explanation: list[TokenScore] = Field(default_factory=list)
     aspects: list[AspectSentiment]
+    emotions: list[EmotionScore] = Field(default_factory=list)
+    helpfulness: Optional[HelpfulnessScore] = None
     latency_ms: float
     model_mode: Literal["zero-shot", "fine-tuned"]
 
@@ -104,6 +119,15 @@ class BatchRowResult(BaseModel):
     sentiment: Optional[str] = None
     sentiment_confidence: Optional[float] = None
     stars: Optional[int] = None
+    cluster_id: Optional[int] = None
+    pca_x: Optional[float] = None
+    pca_y: Optional[float] = None
+
+
+class ClusterSummary(BaseModel):
+    cluster_id: int
+    label: str
+    size: int
 
 
 class CategoryCount(BaseModel):
@@ -141,6 +165,7 @@ class BatchSummary(BaseModel):
     sentiment_by_category: list[SentimentByCategory]
     top_positive_keywords: list[KeywordCount]
     top_negative_keywords: list[KeywordCount]
+    clusters: list[ClusterSummary] = Field(default_factory=list)
 
 
 class BatchAnalyzeResponse(BaseModel):
@@ -158,6 +183,13 @@ class ClassMetric(BaseModel):
     support: int
 
 
+class ModelBenchmark(BaseModel):
+    model: str
+    accuracy: float
+    macro_f1: float
+    avg_latency_ms: float
+
+
 class MetricsResponse(BaseModel):
     is_demo_evaluation: bool
     note: str
@@ -167,6 +199,7 @@ class MetricsResponse(BaseModel):
     labels: list[str]
     confusion_matrix: list[list[int]]
     per_class: list[ClassMetric]
+    model_comparison: list[ModelBenchmark] = Field(default_factory=list)
 
 
 class SampleItem(BaseModel):

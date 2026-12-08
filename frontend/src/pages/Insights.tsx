@@ -1,6 +1,16 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowRight, Cpu, Layers, Sparkles } from 'lucide-react'
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Legend,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
 import { api, MetricsResponse } from '../lib/api'
 import { NeuralLoader } from '../components/NeuralLoader'
 
@@ -100,6 +110,63 @@ export default function Insights() {
               </p>
             </div>
           </div>
+
+          {/* Model Comparison: Classical ML vs Transformer */}
+          {metrics.model_comparison && metrics.model_comparison.length > 0 && (
+            <div className="glass-card p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="font-display font-semibold text-lg">
+                    Model Benchmark: Classical ML vs. Transformers
+                  </h2>
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                    Comparing TF-IDF + LogisticRegression against Zero-Shot DeBERTa-v3 and Fine-Tuned DistilBERT.
+                  </p>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
+                <div className="lg:col-span-2 h-64">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart
+                      data={metrics.model_comparison.map((m) => ({
+                        ...m,
+                        Accuracy: Math.round(m.accuracy * 100),
+                        MacroF1: Math.round(m.macro_f1 * 100),
+                      }))}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.15)" />
+                      <XAxis dataKey="model" tick={{ fontSize: 11 }} />
+                      <YAxis domain={[0, 100]} unit="%" />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: '#111115',
+                          borderColor: 'rgba(255,255,255,0.15)',
+                          borderRadius: '12px',
+                          color: '#f8fafc',
+                        }}
+                      />
+                      <Legend />
+                      <Bar dataKey="Accuracy" fill="#ff4d00" radius={[6, 6, 0, 0]} />
+                      <Bar dataKey="MacroF1" fill="#2563eb" radius={[6, 6, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+                <div className="space-y-2.5">
+                  {metrics.model_comparison.map((m) => (
+                    <div
+                      key={m.model}
+                      className="p-3 rounded-xl bg-black/[0.03] dark:bg-white/[0.03] border border-black/10 dark:border-white/10 text-xs space-y-1"
+                    >
+                      <p className="font-semibold">{m.model}</p>
+                      <p className="font-mono text-zinc-500 dark:text-zinc-400">
+                        Acc {(m.accuracy * 100).toFixed(1)}% · F1 {(m.macro_f1 * 100).toFixed(1)}% · {m.avg_latency_ms} ms
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Confusion Matrix + Per-Class Table */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

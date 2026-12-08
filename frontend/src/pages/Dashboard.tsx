@@ -9,9 +9,12 @@ import {
   Pie,
   PieChart,
   ResponsiveContainer,
+  Scatter,
+  ScatterChart,
   Tooltip,
   XAxis,
   YAxis,
+  ZAxis,
 } from 'recharts'
 import { ArrowUpDown, Download, Search } from 'lucide-react'
 import { api, BatchAnalyzeResponse, BatchRowResult } from '../lib/api'
@@ -24,6 +27,8 @@ const SENTIMENT_COLORS: Record<string, string> = {
   Neutral: '#f59e0b',
   Negative: '#f43f5e',
 }
+
+const CLUSTER_COLORS = ['#ff4d00', '#2563eb', '#10b981', '#f59e0b', '#8b5cf6']
 
 function CountUp({ value, suffix = '' }: { value: number; suffix?: string }) {
   const [display, setDisplay] = useState(0)
@@ -346,6 +351,69 @@ export default function Dashboard() {
               </div>
             </div>
           </div>
+
+          {/* BERT Embeddings + K-Means + 2D PCA Semantic Cluster Map */}
+          {data.summary.clusters && data.summary.clusters.length > 0 && (
+            <div className="glass-card p-6 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="font-display font-semibold text-lg">
+                    2D Semantic Cluster Map (BERT Embeddings + K-Means + PCA)
+                  </h2>
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                    Each dot represents a product/review projected from 768-dim BERT embeddings into 2D space.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {data.summary.clusters.map((cl, idx) => (
+                    <span
+                      key={cl.cluster_id}
+                      className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10"
+                    >
+                      <span
+                        className="w-2 h-2 rounded-full"
+                        style={{ backgroundColor: CLUSTER_COLORS[idx % CLUSTER_COLORS.length] }}
+                      />
+                      {cl.label} ({cl.size})
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div className="h-72">
+                <ResponsiveContainer width="100%" height="100%">
+                  <ScatterChart margin={{ top: 10, right: 20, bottom: 10, left: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.15)" />
+                    <XAxis type="number" dataKey="pca_x" name="PCA-1" tick={{ fontSize: 11 }} />
+                    <YAxis type="number" dataKey="pca_y" name="PCA-2" tick={{ fontSize: 11 }} />
+                    <ZAxis range={[60, 60]} />
+                    <Tooltip
+                      cursor={{ strokeDasharray: '3 3' }}
+                      content={({ active, payload }) => {
+                        if (!active || !payload || !payload.length) return null
+                        const pt = payload[0].payload as BatchRowResult
+                        return (
+                          <div className="p-2.5 rounded-xl bg-zinc-900 text-white text-xs border border-white/15 shadow-xl max-w-xs space-y-1">
+                            <p className="font-semibold truncate">{pt.title || pt.review || `Row #${pt.row_index}`}</p>
+                            <p className="text-zinc-300">
+                              {pt.category || '—'} · {pt.sentiment || '—'}
+                            </p>
+                          </div>
+                        )
+                      }}
+                    />
+                    {data.summary.clusters.map((cl, idx) => (
+                      <Scatter
+                        key={cl.cluster_id}
+                        name={cl.label}
+                        data={data.rows.filter((r) => r.cluster_id === cl.cluster_id)}
+                        fill={CLUSTER_COLORS[idx % CLUSTER_COLORS.length]}
+                      />
+                    ))}
+                  </ScatterChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          )}
 
           {/* Keywords Cloud */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
