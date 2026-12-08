@@ -7,10 +7,13 @@ import {
   Copy,
   Cpu,
   Download,
+  Layers,
   Package,
+  Plus,
   Send,
   Sparkles,
   Tag,
+  Trash2,
 } from 'lucide-react'
 import {
   api,
@@ -36,11 +39,24 @@ export default function Analyzer() {
   })
 
   // Product state
+  const [productMode, setProductMode] = useState<'single' | 'compare'>('single')
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [productLoading, setProductLoading] = useState(false)
   const [productResult, setProductResult] = useState<ProductAnalyzeResponse | null>(null)
   const [productError, setProductError] = useState<string | null>(null)
+
+  // Multi-product compare state (3+ products)
+  const [compareItems, setCompareItems] = useState<{ title: string; description: string }[]>([
+    { title: '', description: '' },
+    { title: '', description: '' },
+    { title: '', description: '' },
+  ])
+  const [compareLoading, setCompareLoading] = useState(false)
+  const [compareResults, setCompareResults] = useState<
+    { title: string; result: ProductAnalyzeResponse }[]
+  >([])
+  const [compareError, setCompareError] = useState<string | null>(null)
 
   // Review state
   const [reviewText, setReviewText] = useState('')
@@ -131,6 +147,64 @@ export default function Analyzer() {
       showToast(msg, 'error')
     } finally {
       setProductLoading(false)
+    }
+  }
+
+  const handleCompareProducts = async (e: React.FormEvent) => {
+    e.preventDefault()
+    const valid = compareItems.filter((item) => item.title.trim().length > 0)
+    if (valid.length < 2) {
+      const msg = 'Please enter at least 2 product titles to compare (3+ recommended).'
+      setCompareError(msg)
+      showToast(msg, 'error')
+      return
+    }
+    setCompareError(null)
+    setCompareLoading(true)
+    setCompareResults([])
+    try {
+      const responses = await Promise.all(
+        valid.map((item) => api.analyzeProduct(item.title.trim(), item.description.trim()))
+      )
+      setCompareResults(valid.map((item, idx) => ({ title: item.title.trim(), result: responses[idx] })))
+      showToast(`Classified & compared ${valid.length} products!`, 'success')
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Multi-product comparison failed.'
+      setCompareError(msg)
+      showToast(msg, 'error')
+    } finally {
+      setCompareLoading(false)
+    }
+  }
+
+  const loadSampleCompare = () => {
+    setCompareError(null)
+    if (samples.products.length >= 3) {
+      setCompareItems(
+        samples.products.slice(0, 4).map((p) => ({
+          title: p.title || '',
+          description: p.description || '',
+        }))
+      )
+    } else {
+      setCompareItems([
+        {
+          title: 'Sony WH-1000XM5 Wireless Noise Canceling Headphones',
+          description: '30-hour battery life, multipoint Bluetooth, crystal clear hands-free calling.',
+        },
+        {
+          title: 'Instant Pot Duo 7-in-1 Electric Pressure Cooker, 6 Quart',
+          description: 'Stainless steel slow cooker, rice cooker, steamer, and saute pan.',
+        },
+        {
+          title: 'CeraVe Foaming Facial Cleanser for Normal to Oily Skin',
+          description: 'Daily face wash with ceramides, hyaluronic acid, and niacinamide.',
+        },
+        {
+          title: 'Nike Men\'s Pegasus 40 Road Running Shoes',
+          description: 'Responsive React foam cushioning with breathable mesh upper.',
+        },
+      ])
     }
   }
 
@@ -232,6 +306,207 @@ export default function Analyzer() {
             transition={{ duration: 0.22 }}
             className="space-y-8"
           >
+            {/* Single vs Compare Toggle */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="inline-flex p-1 rounded-xl bg-black/[0.04] dark:bg-white/[0.05] border border-black/10 dark:border-white/10">
+                <button
+                  type="button"
+                  onClick={() => setProductMode('single')}
+                  className={cn(
+                    'px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors',
+                    productMode === 'single'
+                      ? 'bg-[#FF4D00] text-white'
+                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                  )}
+                >
+                  Single Product
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setProductMode('compare')}
+                  className={cn(
+                    'px-3.5 py-1.5 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 transition-colors',
+                    productMode === 'compare'
+                      ? 'bg-[#FF4D00] text-white'
+                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+                  )}
+                >
+                  <Layers className="w-3.5 h-3.5" />
+                  Compare Multiple (3+)
+                </button>
+              </div>
+            </div>
+
+            {productMode === 'compare' ? (
+              <div className="space-y-6">
+                <form onSubmit={handleCompareProducts} className="glass-card p-6 space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-sm font-medium">
+                      Enter 3 or more products to classify &amp; compare side by side
+                    </p>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={loadSampleCompare}
+                        className="text-xs px-3 py-1.5 rounded-full bg-[#FF4D00]/10 text-[#FF4D00] border border-[#FF4D00]/25 hover:bg-[#FF4D00]/20 transition-colors"
+                      >
+                        Load 4 Sample Products
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setCompareItems((prev) => [...prev, { title: '', description: '' }])
+                        }
+                        className="inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-full glass-card hover:border-[#FF4D00]/50"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        Add Product
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {compareItems.map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="p-4 rounded-xl bg-white/50 dark:bg-white/[0.03] border border-black/10 dark:border-white/10 space-y-3"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-mono text-[#FF4D00]">
+                            PRODUCT #{idx + 1}
+                          </span>
+                          {compareItems.length > 3 && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setCompareItems((prev) => prev.filter((_, i) => i !== idx))
+                              }
+                              aria-label={`Remove product ${idx + 1}`}
+                              className="text-zinc-400 hover:text-rose-400"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                        <input
+                          type="text"
+                          value={item.title}
+                          onChange={(e) => {
+                            const val = e.target.value
+                            setCompareItems((prev) =>
+                              prev.map((p, i) => (i === idx ? { ...p, title: val } : p))
+                            )
+                          }}
+                          placeholder="Product title *"
+                          className="w-full px-3 py-2 text-sm rounded-lg bg-white/80 dark:bg-black/30 border border-black/10 dark:border-white/10 focus:outline-none focus:border-[#FF4D00]"
+                        />
+                        <textarea
+                          rows={2}
+                          value={item.description}
+                          onChange={(e) => {
+                            const val = e.target.value
+                            setCompareItems((prev) =>
+                              prev.map((p, i) => (i === idx ? { ...p, description: val } : p))
+                            )
+                          }}
+                          placeholder="Description (optional)"
+                          className="w-full px-3 py-2 text-xs rounded-lg bg-white/80 dark:bg-black/30 border border-black/10 dark:border-white/10 focus:outline-none focus:border-[#FF4D00] resize-none"
+                        />
+                      </div>
+                    ))}
+                  </div>
+
+                  {compareError && (
+                    <p role="alert" className="text-sm text-rose-400">
+                      {compareError}
+                    </p>
+                  )}
+
+                  <div className="flex justify-end">
+                    <button
+                      type="submit"
+                      disabled={compareLoading}
+                      className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-display font-semibold text-white bg-[#FF4D00] hover:bg-[#e04400] active:scale-95 transition-all disabled:opacity-60"
+                    >
+                      <Send className="w-4 h-4" />
+                      {compareLoading ? 'Classifying All...' : `Classify & Compare (${compareItems.length})`}
+                    </button>
+                  </div>
+                </form>
+
+                {compareLoading && (
+                  <NeuralLoader label="Running parallel transformer classification across products..." />
+                )}
+
+                {compareResults.length > 0 && !compareLoading && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    {compareResults.map(({ title: pTitle, result }, idx) => (
+                      <motion.div
+                        key={idx}
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: idx * 0.07 }}
+                        className="glass-card glass-card-hover p-5 space-y-4 flex flex-col justify-between"
+                      >
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between text-[11px] font-mono text-zinc-400">
+                            <span>PRODUCT #{idx + 1}</span>
+                            <span>{result.latency_ms.toFixed(0)} ms</span>
+                          </div>
+                          <h3 className="font-display font-bold text-base line-clamp-2">
+                            {pTitle}
+                          </h3>
+                        </div>
+
+                        <div className="space-y-3 pt-2 border-t border-black/10 dark:border-white/10">
+                          <div>
+                            <div className="flex justify-between text-xs mb-1">
+                              <span className="text-zinc-500 dark:text-zinc-400">Category</span>
+                              <span className="font-semibold text-[#FF4D00]">
+                                {result.category.label} ({Math.round(result.category.confidence * 100)}%)
+                              </span>
+                            </div>
+                            <div className="h-1.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+                              <div
+                                className="h-full bg-[#FF4D00] rounded-full"
+                                style={{ width: `${Math.round(result.category.confidence * 100)}%` }}
+                              />
+                            </div>
+                          </div>
+
+                          <div>
+                            <div className="flex justify-between text-xs mb-1">
+                              <span className="text-zinc-500 dark:text-zinc-400">Brand</span>
+                              <span className="font-semibold text-emerald-500">
+                                {result.brand.label} ({Math.round(result.brand.confidence * 100)}%)
+                              </span>
+                            </div>
+                            <div className="h-1.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+                              <div
+                                className="h-full bg-emerald-500 rounded-full"
+                                style={{ width: `${Math.round(result.brand.confidence * 100)}%` }}
+                              />
+                            </div>
+                          </div>
+
+                          <div className="flex flex-wrap gap-1.5 pt-1">
+                            {result.keywords.slice(0, 4).map((kw) => (
+                              <span
+                                key={kw}
+                                className="text-[11px] px-2 py-0.5 rounded-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10"
+                              >
+                                #{kw}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      </motion.div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : (
+            <>
             {/* Input Form */}
             <form onSubmit={handleAnalyzeProduct} className="glass-card p-6 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -441,6 +716,8 @@ export default function Analyzer() {
                   </div>
                 </div>
               </motion.div>
+            )}
+            </>
             )}
           </motion.div>
         ) : (
