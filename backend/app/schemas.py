@@ -44,11 +44,20 @@ class ProductAnalyzeRequest(BaseModel):
         return v.strip()
 
 
+class BuyerInsights(BaseModel):
+    clarity_score: int = Field(..., ge=0, le=100)
+    verdict: Literal["Recommended", "Worth Considering", "Inspect Carefully"]
+    summary: str
+    highlights: list[str]
+    watchouts: list[str]
+
+
 class ProductAnalyzeResponse(BaseModel):
     category: PredictionResult
     brand: PredictionResult
     keywords: list[str]
     explanation: list[TokenScore]
+    buyer_insights: BuyerInsights
     latency_ms: float
     model_mode: Literal["zero-shot", "fine-tuned"]
 

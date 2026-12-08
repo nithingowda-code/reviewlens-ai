@@ -499,6 +499,29 @@ export default function Analyzer() {
                               </span>
                             ))}
                           </div>
+
+                          {result.buyer_insights && (
+                            <div className="pt-2 border-t border-black/10 dark:border-white/10 space-y-1.5">
+                              <div className="flex items-center justify-between text-xs">
+                                <span className="font-mono text-zinc-400">BUYER VERDICT</span>
+                                <span
+                                  className={cn(
+                                    'px-2 py-0.5 rounded-full font-semibold',
+                                    result.buyer_insights.verdict === 'Recommended'
+                                      ? 'bg-emerald-500/15 text-emerald-400'
+                                      : result.buyer_insights.verdict === 'Worth Considering'
+                                      ? 'bg-amber-500/15 text-amber-400'
+                                      : 'bg-rose-500/15 text-rose-400'
+                                  )}
+                                >
+                                  {result.buyer_insights.verdict} ({result.buyer_insights.clarity_score}/100)
+                                </span>
+                              </div>
+                              <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-snug">
+                                {result.buyer_insights.summary}
+                              </p>
+                            </div>
+                          )}
                         </div>
                       </motion.div>
                     ))}
@@ -683,6 +706,57 @@ export default function Analyzer() {
                     </div>
                   </div>
                 </div>
+
+                {/* Buyer Clarity & Purchase Guidance */}
+                {productResult.buyer_insights && (
+                  <div className="glass-card p-6 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <p className="text-xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                          Buyer Clarity &amp; Purchase Guidance
+                        </p>
+                        <h3 className="font-display font-bold text-xl mt-0.5">
+                          {productResult.buyer_insights.summary}
+                        </h3>
+                      </div>
+                      <span
+                        className={cn(
+                          'px-3.5 py-1.5 rounded-full text-xs font-semibold border',
+                          productResult.buyer_insights.verdict === 'Recommended'
+                            ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+                            : productResult.buyer_insights.verdict === 'Worth Considering'
+                            ? 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+                            : 'bg-rose-500/15 text-rose-400 border-rose-500/30'
+                        )}
+                      >
+                        {productResult.buyer_insights.verdict} · {productResult.buyer_insights.clarity_score}/100
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                      {productResult.buyer_insights.highlights.length > 0 && (
+                        <div className="space-y-1.5">
+                          <p className="text-xs font-mono text-emerald-400 uppercase">Strengths</p>
+                          <ul className="text-sm text-zinc-600 dark:text-zinc-300 space-y-1 list-disc pl-4">
+                            {productResult.buyer_insights.highlights.map((h, i) => (
+                              <li key={i}>{h}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      {productResult.buyer_insights.watchouts.length > 0 && (
+                        <div className="space-y-1.5">
+                          <p className="text-xs font-mono text-amber-400 uppercase">Things to Check</p>
+                          <ul className="text-sm text-zinc-600 dark:text-zinc-300 space-y-1 list-disc pl-4">
+                            {productResult.buyer_insights.watchouts.map((w, i) => (
+                              <li key={i}>{w}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
 
                 {/* Keywords & Explainability */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

@@ -24,11 +24,20 @@ export interface TokenScore {
   score: number
 }
 
+export interface BuyerInsights {
+  clarity_score: number
+  verdict: 'Recommended' | 'Worth Considering' | 'Inspect Carefully'
+  summary: string
+  highlights: string[]
+  watchouts: string[]
+}
+
 export interface ProductAnalyzeResponse {
   category: PredictionResult
   brand: PredictionResult
   keywords: string[]
   explanation: TokenScore[]
+  buyer_insights: BuyerInsights
   latency_ms: number
   model_mode: 'zero-shot' | 'fine-tuned'
 }
