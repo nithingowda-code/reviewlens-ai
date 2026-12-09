@@ -26,10 +26,15 @@ export interface TokenScore {
 
 export interface BuyerInsights {
   clarity_score: number
-  verdict: 'Recommended' | 'Worth Considering' | 'Inspect Carefully'
+  verdict: 'Recommended' | 'Worth Considering' | 'Inspect Carefully' | 'Not Recommended to Buy'
   summary: string
   highlights: string[]
   watchouts: string[]
+}
+
+export interface BuyRecommendation {
+  verdict: 'Recommended to Buy' | 'Mixed — Check Details' | 'Not Recommended to Buy'
+  message: string
 }
 
 export interface ProductAnalyzeResponse {
@@ -71,6 +76,7 @@ export interface ReviewAnalyzeResponse {
   aspects: AspectSentiment[]
   emotions?: EmotionScore[]
   helpfulness?: HelpfulnessScore | null
+  buy_recommendation?: BuyRecommendation | null
   latency_ms: number
   model_mode: 'zero-shot' | 'fine-tuned'
 }
@@ -190,11 +196,11 @@ export const api = {
   health: () => request<HealthResponse>('/api/health'),
   samples: () => request<SamplesResponse>('/api/sample'),
   metrics: () => request<MetricsResponse>('/api/metrics'),
-  analyzeProduct: (title: string, description: string) =>
+  analyzeProduct: (title: string, description: string, review = '') =>
     request<ProductAnalyzeResponse>('/api/analyze/product', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ title, description }),
+      body: JSON.stringify({ title, description, review }),
     }),
   analyzeReview: (text: string) =>
     request<ReviewAnalyzeResponse>('/api/analyze/review', {

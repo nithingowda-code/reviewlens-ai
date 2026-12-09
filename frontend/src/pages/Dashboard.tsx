@@ -518,6 +518,7 @@ export default function Dashboard() {
                     </th>
                     <th className="py-3 px-3">Brand</th>
                     <th className="py-3 px-3">Sentiment</th>
+                    <th className="py-3 px-3">Recommendation</th>
                     <th className="py-3 px-3">
                       <button
                         onClick={() => toggleSort('stars')}
@@ -551,6 +552,23 @@ export default function Dashboard() {
                             }`}
                           >
                             {row.sentiment}
+                          </span>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
+                      <td className="py-3 px-3">
+                        {row.sentiment === 'Negative' ? (
+                          <span className="text-xs px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-400 font-medium">
+                            Not Recommended
+                          </span>
+                        ) : row.sentiment === 'Positive' ? (
+                          <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-medium">
+                            Recommended
+                          </span>
+                        ) : row.sentiment === 'Neutral' ? (
+                          <span className="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 font-medium">
+                            Mixed
                           </span>
                         ) : (
                           '—'

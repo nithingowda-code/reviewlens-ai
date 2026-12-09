@@ -42,6 +42,7 @@ export default function Analyzer() {
   const [productMode, setProductMode] = useState<'single' | 'compare'>('single')
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
+  const [productReview, setProductReview] = useState('')
   const [productLoading, setProductLoading] = useState(false)
   const [productResult, setProductResult] = useState<ProductAnalyzeResponse | null>(null)
   const [productError, setProductError] = useState<string | null>(null)
@@ -139,7 +140,7 @@ export default function Analyzer() {
     setProductLoading(true)
     setProductResult(null)
     try {
-      const res = await api.analyzeProduct(title.trim(), description.trim())
+      const res = await api.analyzeProduct(title.trim(), description.trim(), productReview.trim())
       setProductResult(res)
       showToast('Product classified successfully!', 'success')
     } catch (err) {
@@ -589,6 +590,26 @@ export default function Analyzer() {
                 />
               </div>
 
+              <div className="space-y-2">
+                <div className="flex justify-between items-center">
+                  <label htmlFor="prod-review-opt" className="text-sm font-medium">
+                    Customer Review <span className="text-xs text-zinc-400">(optional — factors into buy verdict)</span>
+                  </label>
+                  <span className="text-xs text-slate-400 font-mono">
+                    {productReview.length} / 10000
+                  </span>
+                </div>
+                <textarea
+                  id="prod-review-opt"
+                  rows={2}
+                  value={productReview}
+                  onChange={(e) => setProductReview(e.target.value)}
+                  maxLength={10000}
+                  placeholder="Optional: paste a customer review (if negative, product will be marked Not Recommended to Buy)..."
+                  className="w-full px-4 py-2.5 rounded-xl bg-white/70 dark:bg-white/[0.04] border border-slate-200 dark:border-white/10 focus:outline-none focus:border-[#FF4D00] focus:ring-2 focus:ring-[#FF4D00]/20 transition-all resize-y text-sm"
+                />
+              </div>
+
               {productError && (
                 <p role="alert" className="text-sm text-rose-400">
                   {productError}
@@ -901,6 +922,33 @@ export default function Analyzer() {
                     </button>
                   </div>
                 </div>
+
+                {/* Purchase Recommendation Banner */}
+                {reviewResult.buy_recommendation && (
+                  <div
+                    role="status"
+                    className={cn(
+                      'glass-card p-5 border-l-4 flex flex-wrap items-center justify-between gap-3',
+                      reviewResult.buy_recommendation.verdict === 'Not Recommended to Buy'
+                        ? 'border-l-rose-500 bg-rose-500/10'
+                        : reviewResult.buy_recommendation.verdict === 'Mixed — Check Details'
+                        ? 'border-l-amber-500 bg-amber-500/10'
+                        : 'border-l-emerald-500 bg-emerald-500/10'
+                    )}
+                  >
+                    <div className="space-y-1">
+                      <p className="text-xs font-mono uppercase tracking-wider text-zinc-400">
+                        Purchase Recommendation
+                      </p>
+                      <p className="font-display font-bold text-lg">
+                        {reviewResult.buy_recommendation.verdict}
+                      </p>
+                      <p className="text-sm text-zinc-600 dark:text-zinc-300">
+                        {reviewResult.buy_recommendation.message}
+                      </p>
+                    </div>
+                  </div>
+                )}
 
                 {/* Gauge + 5-Star Histogram */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

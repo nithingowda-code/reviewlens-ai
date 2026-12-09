@@ -26,9 +26,18 @@ class TokenScore(BaseModel):
     score: float
 
 
+class BuyerInsights(BaseModel):
+    clarity_score: int = Field(..., ge=0, le=100)
+    verdict: Literal["Recommended", "Worth Considering", "Inspect Carefully", "Not Recommended to Buy"]
+    summary: str
+    highlights: list[str]
+    watchouts: list[str]
+
+
 class ProductAnalyzeRequest(BaseModel):
     title: str = Field(..., min_length=1, max_length=2000)
     description: str = Field(default="", max_length=10000)
+    review: str = Field(default="", max_length=10000)
 
     @field_validator("title")
     @classmethod
@@ -38,18 +47,10 @@ class ProductAnalyzeRequest(BaseModel):
             raise ValueError("Product title cannot be empty or whitespace.")
         return cleaned
 
-    @field_validator("description")
+    @field_validator("description", "review")
     @classmethod
     def clean_description(cls, v: str) -> str:
         return v.strip()
-
-
-class BuyerInsights(BaseModel):
-    clarity_score: int = Field(..., ge=0, le=100)
-    verdict: Literal["Recommended", "Worth Considering", "Inspect Carefully"]
-    summary: str
-    highlights: list[str]
-    watchouts: list[str]
 
 
 class ProductAnalyzeResponse(BaseModel):
@@ -93,6 +94,11 @@ class HelpfulnessScore(BaseModel):
     lexical_diversity: float
 
 
+class BuyRecommendation(BaseModel):
+    verdict: Literal["Recommended to Buy", "Mixed — Check Details", "Not Recommended to Buy"]
+    message: str
+
+
 class ReviewAnalyzeResponse(BaseModel):
     sentiment: Literal["Positive", "Neutral", "Negative"]
     confidence: float
@@ -103,6 +109,7 @@ class ReviewAnalyzeResponse(BaseModel):
     aspects: list[AspectSentiment]
     emotions: list[EmotionScore] = Field(default_factory=list)
     helpfulness: Optional[HelpfulnessScore] = None
+    buy_recommendation: Optional[BuyRecommendation] = None
     latency_ms: float
     model_mode: Literal["zero-shot", "fine-tuned"]
 

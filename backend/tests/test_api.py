@@ -89,6 +89,7 @@ def test_analyze_review_sentiments_and_aspects():
     neg_data = neg.json()
     assert neg_data["sentiment"] == "Negative"
     assert neg_data["stars"] <= 2
+    assert neg_data["buy_recommendation"]["verdict"] == "Not Recommended to Buy"
 
     # Multilingual / non-English check (nlptown is multilingual!)
     es = client.post(
